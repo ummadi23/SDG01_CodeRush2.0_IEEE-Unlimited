@@ -5,22 +5,20 @@
 
 | Check | Result |
 |---|---|
-| Production build | Passing (`vite build`) |
-| Workflow tests | 5 passing (`vitest run`) |
-| Lint | Completes; pre-existing warnings remain in legacy/demo files |
-| Active application | `src/main.jsx` → `src/App.tsx` |
+| Production build | Passing (`npm.cmd run build`) |
+| Unit tests | 11 passing (`npm.cmd test`) |
+| Lint | Completes; existing legacy/demo warnings remain |
+| Active app path | `src/main.jsx` → `src/App.tsx` |
 
-## New production surfaces
+## New release surfaces
 
-- Resident home, secure report intake, receipt, tracker, and nearby-issues map.
-- Officer queue and work-order update screen.
-- Dispatcher triage workspace.
-- Administrator operations dashboard.
-- Privacy-first Supabase migration and private media workflow.
+- Verified resident onboarding, profile, logout, and six-language settings.
+- Required photo + GPS complaint capture and account-only tracking.
+- Detailed service timeline and resident reopen evidence.
+- Field Officer assignment, automatic duplicate/batch workflow, SLA/ETA visibility.
+- Department Worker protected job board with exact location and geotagged proof.
+- `supabase/04_VERIFIED_DEPARTMENT_WORKFLOW.sql` and staff provisioning helper.
 
-## Required before a live release
+## Release gate
 
-- Apply the Supabase base schema and both follow-up migrations.
-- Configure Supabase URL/key, private storage, and Realtime.
-- Run role-based RLS verification in the target project.
-- Provision server-side notification and speech-provider secrets if those channels are enabled.
+The code builds successfully. A live deployment still requires the Supabase migration, Auth settings, private media Edge Function, and approved Field Officer/Department Worker accounts.

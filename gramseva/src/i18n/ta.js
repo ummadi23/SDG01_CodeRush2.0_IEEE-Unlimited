@@ -1,0 +1,1 @@
+export const ta = { app_name: 'GramSeva', choose_language: 'மொழியைத் தேர்ந்தெடுக்கவும்', lang_tamil: 'தமிழ்', continue_btn: 'தொடரவும்', back: 'பின்செல்', submit: 'சமர்ப்பிக்கவும்', loading: 'ஏற்றுகிறது…' };

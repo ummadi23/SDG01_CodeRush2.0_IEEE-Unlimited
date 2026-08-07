@@ -111,7 +111,21 @@ export const signInWithEmail = async (email: string, password: string) => {
 export const sendEmailMagicLink = async (email: string) => {
   const { data, error } = await supabase.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: `${window.location.origin}/resident-home`, shouldCreateUser: true },
+    options: { emailRedirectTo: `${window.location.origin}/auth/verified`, shouldCreateUser: true },
+  });
+  if (error) throw error;
+  return data;
+};
+
+/** Starts resident verification. A session is created only after the inbox link is opened. */
+export const startResidentVerification = async (input: { email: string; fullName: string; phone: string; locality: string; language: string }) => {
+  const { data, error } = await supabase.auth.signInWithOtp({
+    email: input.email.trim().toLowerCase(),
+    options: {
+      shouldCreateUser: true,
+      emailRedirectTo: `${window.location.origin}/auth/verified`,
+      data: { full_name: input.fullName.trim(), phone: input.phone, locality: input.locality.trim(), language: input.language },
+    },
   });
   if (error) throw error;
   return data;
@@ -149,7 +163,9 @@ export const getCurrentUser = async () => {
     error,
   } = await supabase.auth.getUser();
 
-  if (error) throw error;
+  // An unauthenticated visitor is an expected state on the role-selection page,
+  // not an application error.
+  if (error && error.name !== 'AuthSessionMissingError') throw error;
   return user;
 };
 
@@ -298,6 +314,19 @@ export const getFieldOfficers = async () => {
     .from('profiles')
     .select('id, full_name, department_id, ward_ids')
     .eq('role', 'officer')
+    .eq('is_active', true)
+    .order('full_name');
+  if (error) throw error;
+  return data;
+};
+
+/** Active department workers are visible only to approved staff for assignment. */
+export const getDepartmentWorkers = async (departmentId: string) => {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, full_name, department_id, ward_ids')
+    .eq('role', 'department_worker' as any)
+    .eq('department_id', departmentId)
     .eq('is_active', true)
     .order('full_name');
   if (error) throw error;

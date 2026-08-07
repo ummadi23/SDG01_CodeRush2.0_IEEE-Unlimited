@@ -17,7 +17,7 @@ export interface Database {
       profiles: {
         Row: {
           id: string;
-          role: 'resident' | 'officer' | 'dispatcher' | 'admin';
+          role: 'resident' | 'officer' | 'department_worker' | 'dispatcher' | 'admin';
           full_name: string | null;
           phone: string | null;
           language: string;
@@ -29,7 +29,7 @@ export interface Database {
         };
         Insert: {
           id: string;
-          role: 'resident' | 'officer' | 'dispatcher' | 'admin';
+          role: 'resident' | 'officer' | 'department_worker' | 'dispatcher' | 'admin';
           full_name?: string | null;
           phone?: string | null;
           language?: string;
@@ -41,7 +41,7 @@ export interface Database {
         };
         Update: {
           id?: string;
-          role?: 'resident' | 'officer' | 'dispatcher' | 'admin';
+          role?: 'resident' | 'officer' | 'department_worker' | 'dispatcher' | 'admin';
           full_name?: string | null;
           phone?: string | null;
           language?: string;

@@ -288,3 +288,13 @@ Once Supabase is set up, the app will:
 7. ✅ Log all actions to audit trail
 
 The `src/lib/supabase.ts` file has all helper functions ready to use!
+# Verified resident workflow update
+
+For the current verified resident flow, add these URLs in **Authentication → URL Configuration**:
+
+- Site URL: `http://127.0.0.1:5175`
+- Redirect URL: `http://127.0.0.1:5175/auth/verified`
+
+For deployment, replace the local URL with your deployed HTTPS domain and add
+`https://your-domain/auth/verified`. Email links now always land on the
+verification screen first and then open the Resident dashboard.

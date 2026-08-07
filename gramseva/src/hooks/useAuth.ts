@@ -13,7 +13,7 @@ import {
   getCurrentUser,
   getUserProfile,
 } from '@/lib/supabase';
-import type { Profile } from '@/lib/supabase';
+import { DEMO_OTP_ENABLED } from '@/lib/verification';
 
 export function useAuth() {
   const [loading, setLoading] = useState(true);
@@ -60,7 +60,7 @@ export function useAuth() {
     setLoading(true);
     setError(null);
     try {
-      const { session, user: authUser } = await verifyOTP(phone, token);
+      const { user: authUser } = await verifyOTP(phone, token);
       if (authUser) {
         const userProfile = await getUserProfile(authUser.id);
         setUser(authUser);
@@ -81,7 +81,7 @@ export function useAuth() {
     setLoading(true);
     setError(null);
     try {
-      const { session, user: authUser } = await signInWithEmail(email, password);
+      const { user: authUser } = await signInWithEmail(email, password);
       if (authUser) {
         const userProfile = await getUserProfile(authUser.id);
         if (expectedRole && userProfile.role !== expectedRole) {
@@ -123,6 +123,14 @@ export function useAuth() {
   // Check if authenticated
   const isAuthenticated = !!user;
 
+  const demoResidentLogin = (details: { fullName: string; phone: string; language: string }) => {
+    if (!DEMO_OTP_ENABLED) return false;
+    const id = `demo-resident-${details.phone}`;
+    setUser({ id, phone: details.phone });
+    setProfile({ id, role: 'resident', full_name: details.fullName, phone: details.phone, language: details.language, department_id: null, ward_ids: [], is_active: true });
+    return true;
+  };
+
   return {
     user,
     profile,
@@ -134,5 +142,6 @@ export function useAuth() {
     loginWithEmail,
     logout,
     hasRole,
+    demoResidentLogin,
   };
 }

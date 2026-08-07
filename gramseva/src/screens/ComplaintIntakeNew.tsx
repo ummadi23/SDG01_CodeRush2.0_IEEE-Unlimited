@@ -21,11 +21,12 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { findPossibleDuplicates, submitSecureComplaint, type PublicIssue, type SubmissionReceipt } from '@/lib/civicApi';
+import { findPossibleDuplicates, isDemoResident, readableSubmissionError, submitDemoComplaint, submitSecureComplaint, type PublicIssue, type SubmissionReceipt } from '@/lib/civicApi';
 import { formatDateTime } from '@/lib/utils';
 import { ShieldCheck, Copy, Loader2 } from 'lucide-react';
 import { queueComplaint } from '@/pwa/offlineQueue';
 import LocationMap, { type MapPoint } from '@/components/map/LocationMap';
+import { useAuthStore } from '@/store/authStore';
 
 type InputMode = 'text' | 'voice' | 'photo';
 
@@ -40,6 +41,7 @@ const CATEGORIES = [
 
 export default function ComplaintIntakeNew() {
   const navigate = useNavigate();
+  const { user } = useAuthStore();
   const [step, setStep] = useState<'mode' | 'input' | 'location' | 'review'>('mode');
   const [inputMode, setInputMode] = useState<InputMode>('text');
   const [formData, setFormData] = useState({
@@ -134,6 +136,15 @@ export default function ComplaintIntakeNew() {
   };
 
   const handleLocationNext = async () => {
+    if (photos.length === 0) {
+      setSubmitError('A clear photo is required for every report.');
+      return;
+    }
+    if (!coordinates) {
+      setSubmitError('GPS is required. Use GPS or place the pin at the exact issue location.');
+      return;
+    }
+    setSubmitError(null);
     setCheckingDuplicates(true);
     try { setDuplicates(await findPossibleDuplicates(formData.category || 'other', coordinates?.latitude, coordinates?.longitude)); }
     catch { setDuplicates([]); }
@@ -142,6 +153,10 @@ export default function ComplaintIntakeNew() {
   };
 
   const handleSubmit = async () => {
+    if (photos.length === 0 || !coordinates) {
+      setSubmitError('Submit requires at least one photo and an exact GPS location.');
+      return;
+    }
     setSubmitting(true);
     setSubmitError(null);
     try {
@@ -160,10 +175,10 @@ export default function ComplaintIntakeNew() {
         setSubmitError('Your report is safely queued on this device. Reconnect to submit it and receive your private ticket.');
         return;
       }
-      const nextReceipt = await submitSecureComplaint(submission);
+      const nextReceipt = isDemoResident(user?.id) ? submitDemoComplaint(submission) : await submitSecureComplaint(submission);
       setReceipt(nextReceipt);
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'We could not submit the report. Please try again.');
+      setSubmitError(readableSubmissionError(error));
     } finally {
       setSubmitting(false);
     }
@@ -175,7 +190,7 @@ export default function ComplaintIntakeNew() {
         <div className="civic-page space-y-4">
           <div className="civic-receipt">
             <div className="flex items-start gap-3"><span className="grid h-12 w-12 place-items-center rounded-full bg-emerald-100"><CheckCircle className="h-7 w-7 text-emerald-700" /></span><div><h2 className="text-xl font-bold text-slate-900">Your report is safely logged</h2><p className="mt-1 text-sm text-slate-600">We will notify you when the status changes.</p></div></div>
-            <div className="mt-6 grid gap-3 rounded-xl bg-slate-50 p-4 text-sm"><div><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Ticket number</p><p className="mt-1 font-mono text-lg font-bold text-slate-900">{receipt.ticketNumber}</p></div><div><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Private access code</p><p className="mt-1 font-mono text-lg font-bold text-teal-800">{receipt.accessCode}</p><p className="mt-1 text-xs text-slate-500">Save this code. It is required to track a guest report.</p></div>{receipt.slaDeadline && <div><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Expected next update</p><p className="mt-1 font-medium text-slate-800">By {formatDateTime(receipt.slaDeadline)}</p></div>}</div>
+            <div className="mt-6 grid gap-3 rounded-xl bg-slate-50 p-4 text-sm"><div><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Ticket number</p><p className="mt-1 font-mono text-lg font-bold text-slate-900">{receipt.ticketNumber}</p></div><div><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Account tracking</p><p className="mt-1 text-sm text-slate-700">This report is saved to your verified GramSeva account.</p></div>{receipt.slaDeadline && <div><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Expected next update</p><p className="mt-1 font-medium text-slate-800">By {formatDateTime(receipt.slaDeadline)}</p></div>}</div>
             <div className="mt-4 flex items-start gap-2 rounded-xl bg-cyan-50 p-3 text-xs text-cyan-900"><ShieldCheck className="h-4 w-4 shrink-0 text-teal-700" />Your contact details, exact location, and photos are protected. The nearby map only shows an approximate issue marker.</div>
             <button onClick={() => navigator.clipboard.writeText(`${receipt.ticketNumber} ${receipt.accessCode}`)} className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-teal-200 bg-white font-semibold text-teal-800"><Copy className="h-4 w-4" />Copy ticket and code</button>
           </div>
@@ -447,9 +462,13 @@ export default function ComplaintIntakeNew() {
                   />
                 </div>
 
+                <div className="rounded-xl border border-teal-100 bg-teal-50 p-3"><p className="text-sm font-bold text-teal-950">Required evidence</p><p className="mt-1 text-xs text-teal-800">Every report needs at least one photo and GPS. Photos can use EXIF GPS; otherwise use the live GPS button below.</p>{photos.length === 0 || isAddingPhoto ? <div className="mt-3"><PhotoCapture onPhotoCapture={handlePhotoCapture} onCancel={photos.length > 0 ? () => setIsAddingPhoto(false) : undefined} /></div> : <PhotoGallery photos={photos} onRemove={handleRemovePhoto} onAdd={() => setIsAddingPhoto(true)} maxPhotos={3} />}</div>
+
                 <LocationMap value={coordinates} onChange={setCoordinates} addressQuery={formData.address} editable heightClassName="h-64" />
 
-                {!coordinates && <p className="text-xs text-amber-800">A landmark is required when you choose not to share GPS. The public map will not show an exact location.</p>}
+                {!coordinates && <p className="text-xs text-amber-800">GPS is mandatory. Enable location permission or place the pin exactly where the issue is located.</p>}
+
+                {submitError && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{submitError}</p>}
 
                 <Button onClick={handleLocationNext} disabled={checkingDuplicates} className="w-full">
                   {checkingDuplicates ? 'Checking nearby reports…' : 'Next: Review'}
@@ -564,7 +583,7 @@ export default function ComplaintIntakeNew() {
                 {submitError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{submitError}</p>}
                 <Button
                   onClick={handleSubmit}
-                  disabled={!formData.consent || submitting}
+                  disabled={!formData.consent || submitting || photos.length === 0 || !coordinates}
                   className="w-full"
                   size="lg"
                 >

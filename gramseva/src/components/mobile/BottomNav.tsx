@@ -23,15 +23,7 @@ export default function BottomNav() {
 
   // Role-specific navigation items
   const getNavItems = (): NavItem[] => {
-    if (!profile) {
-      // Resident (no login)
-      return [
-        { id: 'home', label: 'Home', icon: Home, path: '/resident-home' },
-        { id: 'file', label: 'File', icon: Plus, path: '/file-complaint' },
-        { id: 'track', label: 'Track', icon: Search, path: '/track' },
-        { id: 'profile', label: 'Profile', icon: User, path: '/resident-auth' },
-      ];
-    }
+    if (!profile) return [{ id: 'sign-in', label: 'Sign in', icon: User, path: '/resident-auth' }];
 
     switch (profile.role) {
       case 'resident':
@@ -45,6 +37,13 @@ export default function BottomNav() {
       case 'officer':
         return [
           { id: 'queue', label: 'Queue', icon: Inbox, path: '/officer-queue' },
+          { id: 'map', label: 'Map', icon: Map, path: '/nearby' },
+          { id: 'profile', label: 'Account', icon: User, path: '/account' },
+        ];
+
+      case 'department_worker':
+        return [
+          { id: 'jobs', label: 'Jobs', icon: Inbox, path: '/department-jobs' },
           { id: 'map', label: 'Map', icon: Map, path: '/nearby' },
           { id: 'profile', label: 'Account', icon: User, path: '/account' },
         ];

@@ -46,6 +46,22 @@ export type TrackedComplaint = {
   resolutionNotes?: string | null;
 };
 
+const DEMO_COMPLAINTS_KEY = 'gramseva-demo-complaints';
+export function isDemoResident(userId?: string | null) { return Boolean(userId?.startsWith('demo-resident-')); }
+type DemoComplaint = TrackedComplaint & { accessCode: string; photoCount: number; address?: string; latitude?: number; longitude?: number };
+function readDemoComplaints(): DemoComplaint[] { try { return JSON.parse(window.localStorage.getItem(DEMO_COMPLAINTS_KEY) || '[]'); } catch { return []; } }
+function writeDemoComplaints(items: DemoComplaint[]) { window.localStorage.setItem(DEMO_COMPLAINTS_KEY, JSON.stringify(items)); }
+
+/** Local-only preview repository. It is never used for a verified Supabase account. */
+export function submitDemoComplaint(input: SubmitComplaintInput): SubmissionReceipt {
+  const accessCode = makeAccessCode(); const now = new Date(); const ticketNumber = `GS-DEMO-${String(now.getTime()).slice(-6)}`;
+  const item: DemoComplaint = { id: crypto.randomUUID(), ticketNumber, accessCode, category: input.category, description: input.description, priority: input.priority, address: input.address, latitude: input.latitude, longitude: input.longitude, status: 'submitted', slaDeadline: new Date(now.getTime() + 48 * 60 * 60 * 1000).toISOString(), createdAt: now.toISOString(), resolutionNotes: null, photoCount: input.files?.length || 0 };
+  writeDemoComplaints([item, ...readDemoComplaints()]);
+  return { id: item.id, ticketNumber, accessCode, status: item.status, slaDeadline: item.slaDeadline };
+}
+export function getDemoComplaints() { return readDemoComplaints(); }
+export function getDemoComplaint(ticketNumber: string) { return readDemoComplaints().find((item) => item.ticketNumber === ticketNumber.toUpperCase()); }
+
 const sampleIssues: PublicIssue[] = [
   { id: 'sample-water', category: 'Water supply', status: 'in_progress', latitude: 17.39, longitude: 78.49, areaLabel: 'Ward 4', createdAt: new Date(Date.now() - 86_400_000).toISOString(), followerCount: 6 },
   { id: 'sample-roads', category: 'Road safety', status: 'assigned', latitude: 17.4, longitude: 78.47, areaLabel: 'Ward 7', createdAt: new Date(Date.now() - 172_800_000).toISOString(), followerCount: 3 },
@@ -110,9 +126,26 @@ export async function uploadComplaintEvidence(file: File, complaintId: string, a
   const body = new FormData();
   body.set('file', file); body.set('complaint_id', complaintId); if (accessCode) body.set('access_code', accessCode);
   const { data, error } = await supabase.functions.invoke('complaint-media', { body });
-  if (error) throw new Error('Photo upload failed. Check your connection and try again.');
-  if (!data?.path) throw new Error('The evidence service did not return a file path.');
-  return String(data.path);
+  if (!error && data?.path) return String(data.path);
+
+  // A local/private pilot may not have the Edge Function deployed yet. The
+  // fallback still uses the private bucket and its complaint-specific RLS policy.
+  const extension = file.name.split('.').pop()?.replace(/[^a-z0-9]/gi, '').toLowerCase() || 'jpg';
+  const path = `${complaintId}/${crypto.randomUUID()}.${extension}`;
+  const direct = await supabase.storage.from('complaint-photos').upload(path, file, {
+    cacheControl: '3600', upsert: false, contentType: file.type || 'image/jpeg',
+  });
+  if (!direct.error) return direct.data.path;
+  const detail = error?.message || direct.error.message || 'Private evidence upload is unavailable.';
+  throw new Error(`Photo evidence could not be uploaded. ${detail} Run the latest workflow SQL and deploy complaint-media before retrying.`);
+}
+
+export function readableSubmissionError(error: unknown) {
+  const value = error as { message?: string; details?: string; hint?: string; context?: { message?: string } } | undefined;
+  const message = value?.message || value?.context?.message || value?.details || 'We could not submit the report.';
+  if (/create_secure_complaint|function .* does not exist|schema cache/i.test(message)) return 'Database setup is incomplete. Run 04_VERIFIED_DEPARTMENT_WORKFLOW.sql in Supabase, then try again.';
+  if (/jwt|auth|verified resident/i.test(message)) return 'Your sign-in has expired. Sign in again, then submit the report.';
+  return message;
 }
 
 export async function findPossibleDuplicates(category: string, latitude?: number, longitude?: number): Promise<PublicIssue[]> {

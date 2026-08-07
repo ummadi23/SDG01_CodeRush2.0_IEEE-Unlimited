@@ -12,6 +12,7 @@ import { Loader2 } from 'lucide-react';
 import ConnectionBanner from '@/components/mobile/ConnectionBanner';
 import OfflineSync from '@/pwa/OfflineSync';
 import AccountShortcut from '@/components/AccountShortcut';
+import AppErrorBoundary from '@/components/AppErrorBoundary';
 
 // Create React Query client
 const queryClient = new QueryClient({
@@ -28,6 +29,7 @@ const SplashScreen = lazy(() => import('./screens/SplashScreen'));
 const LanguageSelect = lazy(() => import('./screens/LanguageSelect'));
 const NewRoleSelect = lazy(() => import('./screens/NewRoleSelect'));
 const ResidentAuth = lazy(() => import('./screens/ResidentAuth'));
+const AuthVerified = lazy(() => import('./screens/AuthVerified'));
 const StaffLogin = lazy(() => import('./screens/StaffLogin'));
 
 // Resident screens
@@ -40,6 +42,7 @@ const NearbyIssues = lazy(() => import('./screens/NearbyIssues'));
 // Officer screens
 const OfficerQueue = lazy(() => import('./screens/OfficerQueue'));
 const OfficerComplaint = lazy(() => import('./screens/OfficerComplaint'));
+const DepartmentWorker = lazy(() => import('./screens/DepartmentWorker'));
 
 // Dispatcher screens
 const DispatcherTriage = lazy(() => import('./screens/DispatcherTriage'));
@@ -73,6 +76,8 @@ function App() {
         return '/resident-home';
       case 'officer':
         return '/officer-queue';
+      case 'department_worker':
+        return '/department-jobs';
       case 'dispatcher':
         return '/dispatcher-triage';
       case 'admin':
@@ -85,7 +90,7 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <Suspense fallback={<LoadingFallback />}>
+        <AppErrorBoundary><Suspense fallback={<LoadingFallback />}>
           <ConnectionBanner />
           <OfflineSync />
           <AccountShortcut />
@@ -95,26 +100,27 @@ function App() {
             <Route path="/language" element={<LanguageSelect />} />
             <Route path="/role-select" element={<NewRoleSelect />} />
             <Route path="/resident-auth" element={<ResidentAuth />} />
+            <Route path="/auth/verified" element={<AuthVerified />} />
             <Route path="/staff-login" element={<StaffLogin />} />
             <Route path="/reset-password" element={<ResetPassword />} />
 
-            {/* Resident routes (no auth required for anonymous) */}
+            {/* Verified resident routes */}
             <Route
               path="/resident-home"
-              element={<ResidentHome />}
+              element={<ProtectedRoute allowedRoles={['resident']}><ResidentHome /></ProtectedRoute>}
             />
             <Route
               path="/file-complaint"
-              element={<ComplaintIntake />}
+              element={<ProtectedRoute allowedRoles={['resident']}><ComplaintIntake /></ProtectedRoute>}
             />
             <Route
               path="/track"
-              element={<TrackByNumber />}
+              element={<ProtectedRoute allowedRoles={['resident']}><TrackByNumber /></ProtectedRoute>}
             />
             <Route path="/nearby" element={<NearbyIssues />} />
             <Route
               path="/complaint/:ticketNo"
-              element={<ComplaintStatus />}
+              element={<ProtectedRoute allowedRoles={['resident']}><ComplaintStatus /></ProtectedRoute>}
             />
 
             {/* Officer routes (auth required) */}
@@ -134,6 +140,8 @@ function App() {
                 </ProtectedRoute>
               }
             />
+
+            <Route path="/department-jobs" element={<ProtectedRoute allowedRoles={['department_worker']}><DepartmentWorker /></ProtectedRoute>} />
 
             {/* Dispatcher routes (auth required) */}
             <Route
@@ -171,7 +179,7 @@ function App() {
             {/* Fallback - redirect to appropriate home */}
             <Route path="*" element={<Navigate to={getHomeRoute()} replace />} />
           </Routes>
-        </Suspense>
+        </Suspense></AppErrorBoundary>
       </BrowserRouter>
     </QueryClientProvider>
   );

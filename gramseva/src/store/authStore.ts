@@ -9,6 +9,7 @@ import { persist } from 'zustand/middleware';
 export const ROLES = {
   RESIDENT: 'resident',
   OFFICER: 'officer',
+  DEPARTMENT_WORKER: 'department_worker',
   DISPATCHER: 'dispatcher',
   ADMIN: 'admin',
 };
@@ -21,7 +22,7 @@ interface User {
 
 interface Profile {
   id: string;
-  role: 'resident' | 'officer' | 'dispatcher' | 'admin';
+  role: 'resident' | 'officer' | 'department_worker' | 'dispatcher' | 'admin';
   full_name: string | null;
   phone: string | null;
   language: string;

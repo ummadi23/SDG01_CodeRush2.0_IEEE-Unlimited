@@ -5,18 +5,19 @@
 
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/authStore';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { User, Shield, Headphones, Settings } from 'lucide-react';
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { User, Shield, HardHat, Settings } from 'lucide-react';
+import { useAppText } from '@/i18n/messages';
 
 export default function NewRoleSelect() {
   const navigate = useNavigate();
   const { setSelectedRole } = useAuthStore();
+  const { t } = useAppText();
 
   const roles = [
     {
       id: 'resident',
-      title: 'Resident / Citizen',
+      title: `${t('resident')} / Citizen`,
       description: 'File complaints, track status, verify resolution',
       icon: User,
       color: 'text-blue-600',
@@ -25,11 +26,11 @@ export default function NewRoleSelect() {
         setSelectedRole('resident');
         navigate('/resident-auth');
       },
-      requiresLogin: false,
+      requiresLogin: true,
     },
     {
       id: 'officer',
-      title: 'Field Officer',
+      title: t('fieldOfficer'),
       description: 'My queue, update status, photo evidence',
       icon: Shield,
       color: 'text-green-600',
@@ -41,27 +42,14 @@ export default function NewRoleSelect() {
       requiresLogin: true,
     },
     {
-      id: 'dispatcher',
-      title: 'Dispatcher',
-      description: 'Triage queue, AI review, routing, bulk actions',
-      icon: Headphones,
-      color: 'text-purple-600',
-      bgColor: 'bg-purple-50',
+      id: 'department_worker',
+      title: t('departmentWorker'),
+      description: 'Assigned jobs, navigation, ETA and geotagged proof',
+      icon: HardHat,
+      color: 'text-orange-700',
+      bgColor: 'bg-orange-50',
       action: () => {
-        setSelectedRole('dispatcher');
-        navigate('/staff-login');
-      },
-      requiresLogin: true,
-    },
-    {
-      id: 'admin',
-      title: 'Administrator',
-      description: 'Operations overview, workload, SLA and audit history',
-      icon: Settings,
-      color: 'text-blue-700',
-      bgColor: 'bg-blue-50',
-      action: () => {
-        setSelectedRole('admin');
+        setSelectedRole('department_worker');
         navigate('/staff-login');
       },
       requiresLogin: true,

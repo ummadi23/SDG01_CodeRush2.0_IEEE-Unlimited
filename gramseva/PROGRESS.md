@@ -1,29 +1,29 @@
 # GramSeva Progress
 
 **Updated:** 7 August 2026  
-**Current focus:** Privacy-first civic reporting platform
+**Current release:** Verified multilingual resident-to-department workflow
 
-## Implemented
+## Complete in code
 
-- Supabase authentication and role routing for residents, officers, dispatchers, and administrators.
-- Responsive civic design system, bottom navigation, accessibility settings, multilingual voice/photo/text intake, and EXIF GPS capture.
-- Secure resident reporting flow with photo evidence, private tracking receipt, private access code, SLA target, and offline queueing.
-- Secure tracking screen and resident timeline with resolution verification/reopen flow.
-- Privacy-safe nearby issues view: coarse locations only; no reporter identity, address, media, or raw complaint content.
-- Officer SLA queue and field-work update surface; dispatcher triage with AI confidence, duplicate indicator, department routing, and required audit reason.
-- Administrator operations view for aggregated hotspots, SLA risk, department performance, overrides, and duplicate clusters.
-- Additive Supabase migration for secure guest tracking, private media, public-map RPC, follows, and auditable status transitions.
-- Unit coverage for workflow transitions, tracking-code validation, SLA state, location coarsening, and public issue serialization.
+- Verified resident onboarding with name, email, mobile, locality, consent, and development-only generated OTP.
+- Guest resident access removed from active routes. Production access requires Supabase email verification or configured phone OTP.
+- Six-language framework: English, Hindi, Telugu, Marathi, Tamil, and Kannada; language selector and account preference are live.
+- Complaint intake supports text, voice, photo, and map input. At least one photo and GPS are mandatory before submission.
+- Private resident home and account-only tracker with a full authority-to-repair timeline and resolution reopen evidence.
+- Field Officer queue, worker assignment, ETA, automatic local department batches, duplicate linking, SLA visibility, and auditable status actions.
+- Department Worker login, exact-location work board, navigation, ETA acceptance, progress updates, and geotagged photo proof.
+- Additive Supabase workflow migration with RLS, private media access, audit events, duplicate links, work orders, and Realtime.
+- Offline action queue, protected media upload flow, React Query data loading, and public coarse-only map.
 
-## Deployment prerequisites
+## Pending external configuration
 
-1. Apply `supabase-schema.sql`, then both files in `supabase/migrations/` to the target Supabase project.
-2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in a private `.env.local` file.
-3. Enable Realtime for the complaint and history tables; configure private `complaint-photos` storage.
-4. Keep SMS, WhatsApp, and Bhashini credentials server-side only. Their UI has safe fallbacks until server integration is configured.
+- Apply `04_VERIFIED_DEPARTMENT_WORKFLOW.sql` and provision the Department Worker account.
+- Configure Supabase Auth email verification and allowed redirect URLs.
+- Deploy the protected `complaint-media` Edge Function and configure storage secrets.
+- Add real SMS/WhatsApp/multilingual-STT providers only as server-side secrets. The preview uses a demo OTP only while running locally.
 
-## Verification
+## Verified
 
-- `npm.cmd test` — 5 tests passing.
-- `npm.cmd run lint` — completes with existing project warnings only.
+- `npm.cmd test` — 11 tests passing.
+- `npm.cmd run lint` — completes; legacy/demo files have non-blocking warnings.
 - `npm.cmd run build` — production build passing.

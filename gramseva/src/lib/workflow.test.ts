@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toPublicIssue } from './civicApi';
+import { readableSubmissionError, toPublicIssue } from './civicApi';
 import { canTransition, validAccessCode } from './workflow';
 import { coarsenLocation, formatSLARemaining } from './utils';
 
@@ -28,5 +28,9 @@ describe('complaint workflow', () => {
 
   it('marks elapsed SLAs as breached', () => {
     expect(formatSLARemaining(new Date(Date.now() - 60_000)).status).toBe('breached');
+  });
+
+  it('turns missing database setup into an actionable submission error', () => {
+    expect(readableSubmissionError({ message: 'Could not find the function public.create_secure_complaint' })).toContain('04_VERIFIED_DEPARTMENT_WORKFLOW.sql');
   });
 });

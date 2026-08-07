@@ -1,24 +1,24 @@
 # Current Status
 
-GramSeva now uses the active TypeScript application path (`src/App.tsx`) for a complete civic workflow.
+GramSeva’s active production application is `src/App.tsx`.
 
-## What works in the application
+## What works now
 
-- Residents can choose text, voice, or photo reporting; photo metadata can supply a location.
-- The submission experience produces a private tracking receipt after live Supabase configuration.
-- Guest tracking requires both a ticket number and private access code; signed-in residents retain their report list.
-- Nearby issues are deliberately anonymized to coarse map markers and safe summary fields.
-- Officers, dispatchers, and administrators have dedicated live-data screens rather than placeholders.
-- Every staff status action requires a reason and is designed to create an audit record through the database transition function.
-- Offline submissions are queued locally and replayed one at a time after reconnection.
+- Residents cannot use guest mode. They create or verify an account with their details and can log out from Account.
+- The local preview shows a generated demo OTP. Production deliberately disables it and requires verified email or a configured SMS provider.
+- Reports require an evidence photo and GPS point. Text, voice, photo, gallery, and map remain selectable reporting methods.
+- Resident tracking shows the journey from report raised through authority review, Field Officer/department work, proof, confirmation, closure, or escalation.
+- Field Officers can assign approved department workers with an ETA. Matching local department work is grouped into a batch without deleting individual reports.
+- Department Workers can only view their assigned exact locations, declare ETA, start work, and submit geotagged photo proof.
+- Dispatcher and Admin remain protected routes but are hidden from normal role selection.
 
-## Important safety rules
+## Required Supabase order
 
-- Never expose raw anonymous complaints through a public table policy.
-- Keep complaint media private and serve it only with authorized signed URLs.
-- Do not put Twilio, WhatsApp, or Bhashini secrets in `VITE_*` variables.
-- AI recommendations are advisory only; human routing and override reasons are required.
+1. Run `supabase/GRAMSEVA_ALL_IN_ONE.sql`.
+2. Run `supabase/03_PRODUCTION_PILOT_FEATURES.sql`.
+3. Create approved staff users in **Authentication → Users**.
+4. Run `supabase/02_CREATE_STAFF_LOGINS.sql`.
+5. Run `supabase/04_VERIFIED_DEPARTMENT_WORKFLOW.sql`.
+6. Create `departmentworker@test.com`, then run `supabase/05_PROVISION_DEPARTMENT_WORKER.sql`.
 
-## Next operational step
-
-Apply the supplied migration to a configured Supabase project, then exercise the four SDG demo scenarios with real role accounts.
+See `SUPABASE_SETUP.md` for environment variables and Edge Function deployment.
