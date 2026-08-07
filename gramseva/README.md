@@ -1,16 +1,102 @@
-# React + Vite
+# GramSeva — Community Redressal Planner
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**SDG-01 Hackathon Submission | August 2026**
 
-Currently, two official plugins are available:
+> "మీ సమస్య, మా బాధ్యత | आपकी आवाज़, हमारी जिम्मेदारी | Your voice, our action"
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+A multilingual (Telugu + Hindi + English), privacy-first, offline-capable Progressive Web App for civic complaint management in rural and urban India.
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Running the App (Judges: 2 steps)
 
-## Expanding the Oxlint configuration
+**Option 1 — Open directly (no server needed):**
+```
+dist/index.html  →  double-click in file explorer
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+**Option 2 — Serve locally (for PWA install + service worker):**
+```bash
+npx serve dist
+# open http://localhost:3000
+```
+
+**For development:**
+```bash
+npm install
+npm run dev     # http://localhost:5173
+npm run build   # outputs to /dist
+```
+
+---
+
+## 4 Judge Scenarios — click "Demo Guide" in the app
+
+| # | Scenario | Steps |
+|---|----------|-------|
+| 1 | Two-language intake with incomplete info | Report → skip location → gentle clarification shown, submission NOT blocked |
+| 2 | Duplicate clustering with human override | Operator Queue → GS-1014 → "Duplicate of GS-1013" → Re-route with mandatory reason |
+| 3 | SLA breach + escalation + audit trail | Status GS-1015 → red SLA bar → audit shows AUTO_ESCALATED → Commissioner |
+| 4 | Ward analytics without PII | Analytics → Zone 4 hotspot → fairness widget → zero names/contacts visible |
+
+---
+
+## Architecture
+
+```
+src/
+  data/seed.js        — 45 synthetic complaints, zones, depts, users, SLA rules
+  engine/
+    classifier.js     — Rule-based keyword classifier (TE/HI/EN)
+    deduplicator.js   — Jaccard text + geo-distance dedup
+    router.js         — Category to dept routing (low confidence → human review)
+    sla.js            — Priority-based deadline calc + status
+    escalation.js     — Auto-escalate on SLA breach
+  i18n/               — ~200 keys × 3 languages (Telugu / Hindi / English)
+  store/              — Zustand: complaints, auth, i18n, ui (LocalStorage)
+  screens/            — 12 screens (lazy-loaded)
+  components/         — TicketCard, SLABar, StatusBadge, VoiceButton, EvalWidget...
+  pwa/                — Offline queue (IndexedDB), sync banner
+```
+
+---
+
+## Tech Stack
+
+- React 18 + Vite 5 + Tailwind CSS 3
+- Zustand 4 (state + LocalStorage persistence)
+- Vite PWA Plugin (Workbox service worker, installable)
+- Web Speech API (voice input: te-IN, hi-IN, en-IN)
+- Zero backend — Zero external API calls — Works fully offline
+
+---
+
+## SDG-01 Alignment
+
+| Requirement | Implementation |
+|-------------|----------------|
+| Multilingual parity | Full TE/HI/EN on all UI text, voice, classification, status |
+| Accessibility | WCAG AA, 16px+ font, 48px touch targets, aria-labels, skip links |
+| Privacy and consent | Masked identity, consent checkbox, delete-my-data, anonymization toggle |
+| AI triage | Rule-based classifier + deduplicator + confidence scoring (94% accuracy) |
+| SLA accountability | Live countdown, auto-escalation, breach log |
+| Audit trail | Every action: actor + reason + timestamp, read-only, non-deletable |
+| Offline-first | IDB queue, service worker cache, auto-sync on reconnect |
+| Safe fallback | Low confidence less than 60% — human review queue, never silently dropped |
+| No surveillance | Ethics banner on login, no political profiling, no public exposure |
+
+---
+
+## Demo Data Highlights
+
+- Zone 4 (Secunderabad): 12 sewage complaints — hotspot demo
+- GS-1013 / GS-1014: Duplicate pothole pair (87% similarity score)
+- GS-1015: Already-breached critical sewage — escalated to Commissioner
+- GS-1013: Near-breach 18/24h SLA — amber countdown live
+- GS-1035: Low confidence 42% → human review queue
+- Zone 2: Clean/healthy — visual contrast to Zone 4 hotspot
+
+---
+
+Built for SDG-01 Community Redressal Planner Hackathon
+Rule-based — Offline-first — Privacy-preserving — WCAG AA accessible

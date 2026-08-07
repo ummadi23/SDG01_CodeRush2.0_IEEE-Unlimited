@@ -1,111 +1,395 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+﻿@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+/* Civic redesign primitives. Kept deliberately small so every role shares the
+   same accessible rhythm rather than accumulating screen-specific styles. */
+@layer components {
+  .civic-full-page { @apply min-h-screen bg-slate-50 text-slate-900; }
+  .civic-page { @apply mx-auto max-w-screen-sm px-4 py-5; }
+  .civic-desktop-page { @apply mx-auto max-w-6xl px-4 py-6 md:px-6; }
+  .civic-hero { @apply rounded-2xl bg-gradient-to-br from-teal-800 via-teal-700 to-cyan-700 p-5 text-white shadow-sm; }
+  .civic-staff-header { @apply flex items-start justify-between gap-4 rounded-2xl bg-gradient-to-br from-slate-900 via-teal-900 to-cyan-800 p-5 text-white shadow-sm; }
+  .civic-card { @apply rounded-2xl border border-slate-200 bg-white shadow-sm; }
+  .civic-action-card { @apply civic-card flex min-h-32 flex-col justify-between p-4 font-semibold text-slate-900 transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700; }
+  .civic-action-card small { @apply text-xs font-normal text-slate-500; }
+  .civic-input { @apply block min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-teal-700 focus:ring-2 focus:ring-teal-100; }
+  .civic-primary-button { @apply inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2; }
+  .civic-receipt { @apply civic-card p-5; border-top: 5px solid rgb(13 148 136); }
+  .civic-map { @apply relative h-64 overflow-hidden rounded-2xl border border-cyan-100 bg-gradient-to-br from-cyan-100 via-slate-50 to-teal-100; background-image: linear-gradient(30deg, rgba(13,148,136,.08) 12%, transparent 12.5%, transparent 87%, rgba(13,148,136,.08) 87.5%), linear-gradient(150deg, rgba(14,165,233,.07) 12%, transparent 12.5%, transparent 87%, rgba(14,165,233,.07) 87.5%); background-size: 34px 60px; }
+  .civic-map-pin { @apply absolute grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-teal-700 text-xs font-bold text-white shadow-lg ring-4 ring-white/70; }
 }
 
-@media (prefers-color-scheme: dark) {
+/* shadcn/ui CSS Variables */
+@layer base {
   :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.5rem;
   }
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 224.3 76.3% 48%;
   }
 }
 
-body {
-  margin: 0;
-}
+@layer base {
+  html {
+    @apply antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+    font-variation-settings: 'opsz' auto;
+    /* Prevent text size adjustment on iOS */
+    -webkit-text-size-adjust: 100%;
+  }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
+  body {
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    /* Prevent pull-to-refresh on some browsers */
+    overscroll-behavior-y: contain;
+  }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
+  /* Accessibility - focus visible */
+  *:focus-visible {
+    @apply outline-none ring-2 ring-blue-500 ring-offset-2;
+  }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
+  /* Remove spinner from number inputs */
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Mobile-specific utilities */
+  .safe-area-inset-top {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .safe-area-inset-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .safe-area-inset-left {
+    padding-left: env(safe-area-inset-left);
+  }
+
+  .safe-area-inset-right {
+    padding-right: env(safe-area-inset-right);
+  }
+
+  /* Prevent text selection on mobile UI elements */
+  .no-select {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+  }
+
+  /* Smooth scrolling */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* iOS-style momentum scrolling */
+  .momentum-scroll {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Hide scrollbar but keep functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
   }
 }
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
+
+@layer components {
+  /* === GOVERNMENT PORTAL COMPONENTS === */
+
+  /* Headers */
+  .gov-header {
+    @apply bg-blue-800 text-white shadow-lg;
+  }
+
+  .gov-header-title {
+    @apply text-xl md:text-2xl font-semibold tracking-tight;
+  }
+
+  .gov-header-subtitle {
+    @apply text-sm text-blue-100 mt-0.5;
+  }
+
+  /* Cards */
+  .gov-card {
+    @apply bg-white rounded-lg shadow-sm border border-gray-200;
+  }
+
+  .gov-card-header {
+    @apply border-b border-gray-200 px-4 py-3 bg-gray-50;
+  }
+
+  .gov-card-body {
+    @apply p-4;
+  }
+
+  /* Buttons */
+  .btn-gov-primary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 active:bg-blue-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-h-[44px] focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2;
+  }
+
+  .btn-gov-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white text-blue-700 font-medium rounded-md border border-blue-300 hover:bg-blue-50 active:bg-blue-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-h-[44px] focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2;
+  }
+
+  .btn-gov-danger {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-red-600 text-white font-medium rounded-md hover:bg-red-700 active:bg-red-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-h-[44px];
+  }
+
+  .btn-gov-link {
+    @apply inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 font-medium underline-offset-2 hover:underline;
+  }
+
+  /* Form controls */
+  .form-label {
+    @apply block text-sm font-medium text-gray-700 mb-1;
+  }
+
+  .form-input {
+    @apply block w-full px-3 py-2.5 bg-white border border-gray-300 rounded-md text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed min-h-[44px];
+  }
+
+  .form-textarea {
+    @apply form-input min-h-[120px] resize-none;
+  }
+
+  .form-select {
+    @apply form-input pr-10 cursor-pointer;
+  }
+
+  .form-checkbox {
+    @apply w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500 cursor-pointer;
+  }
+
+  .form-radio {
+    @apply w-5 h-5 text-blue-600 border-gray-300 focus:ring-blue-500 cursor-pointer;
+  }
+
+  .form-error {
+    @apply text-sm text-red-600 mt-1 font-medium;
+  }
+
+  .form-help {
+    @apply text-sm text-gray-500 mt-1;
+  }
+
+  /* Badges */
+  .badge-critical {
+    @apply inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md bg-red-100 text-red-800 border border-red-200;
+  }
+
+  .badge-warning {
+    @apply inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md bg-orange-100 text-orange-800 border border-orange-200;
+  }
+
+  .badge-info {
+    @apply inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md bg-blue-100 text-blue-800 border border-blue-200;
+  }
+
+  .badge-success {
+    @apply inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md bg-green-100 text-green-800 border border-green-200;
+  }
+
+  .badge-neutral {
+    @apply inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md bg-gray-100 text-gray-800 border border-gray-200;
+  }
+
+  /* Alerts */
+  .alert-critical {
+    @apply flex items-start gap-3 p-4 bg-red-50 border-l-4 border-red-600 rounded-md;
+  }
+
+  .alert-warning {
+    @apply flex items-start gap-3 p-4 bg-orange-50 border-l-4 border-orange-600 rounded-md;
+  }
+
+  .alert-info {
+    @apply flex items-start gap-3 p-4 bg-blue-50 border-l-4 border-blue-600 rounded-md;
+  }
+
+  .alert-success {
+    @apply flex items-start gap-3 p-4 bg-green-50 border-l-4 border-green-600 rounded-md;
+  }
+
+  /* Tables */
+  .table-gov {
+    @apply w-full border-collapse text-sm;
+  }
+
+  .table-gov thead {
+    @apply bg-gray-100 border-b-2 border-gray-300;
+  }
+
+  .table-gov th {
+    @apply px-4 py-3 text-left font-semibold text-gray-700;
+  }
+
+  .table-gov td {
+    @apply px-4 py-3 border-b border-gray-200;
+  }
+
+  .table-gov tbody tr:hover {
+    @apply bg-gray-50;
+  }
+
+  /* Status indicators */
+  .status-dot {
+    @apply w-2 h-2 rounded-full;
+  }
+
+  .status-dot-critical {
+    @apply status-dot bg-red-600;
+  }
+
+  .status-dot-warning {
+    @apply status-dot bg-orange-600;
+  }
+
+  .status-dot-success {
+    @apply status-dot bg-green-600;
+  }
+
+  .status-dot-neutral {
+    @apply status-dot bg-gray-400;
+  }
+
+  /* Progress bars */
+  .progress-bar {
+    @apply w-full h-2 bg-gray-200 rounded-full overflow-hidden;
+  }
+
+  .progress-fill {
+    @apply h-full transition-all duration-300;
+  }
+
+  /* Dividers */
+  .divider {
+    @apply border-t border-gray-200 my-4;
+  }
+
+  /* Skeleton loaders */
+  .skeleton {
+    @apply animate-pulse bg-gray-200 rounded;
+  }
+
+  /* Bottom navigation */
+  .bottom-nav {
+    @apply fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-40;
+  }
+
+  .bottom-nav-item {
+    @apply flex flex-col items-center justify-center gap-1 py-2 text-gray-600 hover:text-blue-600 transition-colors min-h-[64px] flex-1;
+  }
+
+  .bottom-nav-item.active {
+    @apply text-blue-600 font-semibold;
+  }
+
+  /* Leaflet map overrides */
+  .leaflet-container {
+    @apply rounded-lg shadow-sm;
+  }
+
+  /* Loading spinner */
+  .spinner {
+    @apply inline-block w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin;
+  }
+
+  /* Screen reader only */
+  .sr-only {
+    @apply absolute w-px h-px p-0 -m-px overflow-hidden whitespace-nowrap border-0;
+    clip: rect(0, 0, 0, 0);
   }
 }
-p {
-  margin: 0;
-}
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
+@layer utilities {
+  /* Truncate text utilities */
+  .line-clamp-1 {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Scrollbar styling for government portals */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(156 163 175) rgb(243 244 246);
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    @apply bg-gray-100;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    @apply bg-gray-400 rounded-full hover:bg-gray-500;
+  }
 }
