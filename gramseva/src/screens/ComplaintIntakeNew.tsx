@@ -27,6 +27,7 @@ import { ShieldCheck, Copy, Loader2 } from 'lucide-react';
 import { queueComplaint } from '@/pwa/offlineQueue';
 import LocationMap, { type MapPoint } from '@/components/map/LocationMap';
 import { useAuthStore } from '@/store/authStore';
+import { classifyForPreview, normalizeCodeMixedText } from '@/lib/intelligence';
 
 type InputMode = 'text' | 'voice' | 'photo';
 
@@ -125,12 +126,13 @@ export default function ComplaintIntakeNew() {
   };
 
   const handleTextSubmit = () => {
-    // In production, classify the text here
+    const suggestion = classifyForPreview(normalizeCodeMixedText(formData.description));
     setFormData({
       ...formData,
-      category: 'general',
-      urgency: 'medium',
-      aiConfidence: 0.5,
+      description: normalizeCodeMixedText(formData.description),
+      category: suggestion.category,
+      urgency: suggestion.urgency,
+      aiConfidence: suggestion.confidence / 100,
     });
     setStep('location');
   };

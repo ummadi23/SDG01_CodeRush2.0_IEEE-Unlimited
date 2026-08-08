@@ -1,0 +1,1 @@
+Deno.serve(async () => !Deno.env.get('BHASHINI_API_KEY') ? Response.json({ disabled: true, message: 'Bhashini OCR is not configured.' }, { status: 503 }) : Response.json({ enabled: true, message: 'Configure the assigned Bhashini OCR pipeline endpoint.' }, { status: 501 }));

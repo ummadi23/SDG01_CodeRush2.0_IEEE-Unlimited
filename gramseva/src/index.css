@@ -393,3 +393,8 @@
     @apply bg-gray-400 rounded-full hover:bg-gray-500;
   }
 }
+
+/* Persistent accessibility mode and clear keyboard focus. */
+.high-contrast { filter: contrast(1.22); }
+.high-contrast .civic-card, .high-contrast .civic-input { border-color: #0f172a !important; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; }

@@ -1,0 +1,1 @@
+Deno.serve(async () => !Deno.env.get('BHASHINI_API_KEY') ? Response.json({ disabled: true, message: 'Bhashini TTS is not configured.' }, { status: 503 }) : Response.json({ enabled: true, message: 'Configure the assigned Bhashini TTS pipeline endpoint.' }, { status: 501 }));

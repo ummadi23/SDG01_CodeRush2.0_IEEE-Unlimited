@@ -66,7 +66,7 @@ src/
 - React 18 + Vite 5 + Tailwind CSS 3
 - Zustand 4 (state + LocalStorage persistence)
 - Vite PWA Plugin (Workbox service worker, installable)
-- Web Speech API (voice input: te-IN, hi-IN, en-IN)
+- Web Speech API (voice input: te-IN, hi-IN, en-IN) — works directly in supported browsers without an external STT API key
 - Zero backend — Zero external API calls — Works fully offline
 
 ---

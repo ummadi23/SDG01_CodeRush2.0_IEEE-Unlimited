@@ -118,6 +118,8 @@ export async function submitSecureComplaint(input: SubmitComplaintInput): Promis
     const update = await supabase.rpc('append_complaint_media', { p_complaint_id: complaintId, p_photo_urls: photoUrls, p_access_code: accessCode });
     if (update.error) throw update.error;
   }
+  // Classification is advisory and intentionally non-blocking: a provider outage never loses a resident report.
+  void supabase.functions.invoke('classify-complaint', { body: { complaintId, complaintText: input.description, language: input.language || 'en' } });
   return { id: complaintId, ticketNumber: String(receipt.ticket_number), accessCode, status: 'submitted', slaDeadline: receipt.sla_deadline as string | null };
 }
 

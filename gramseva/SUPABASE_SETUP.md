@@ -15,14 +15,12 @@
 
 ---
 
-## Step 2: Run Database Schema
+## Step 2: Run database migrations
 
 1. In Supabase dashboard, go to **SQL Editor** (left sidebar)
 2. Click "New query"
-3. Copy entire content from `supabase-schema.sql`
-4. Paste into SQL editor
-5. Click "Run" (bottom right)
-6. Verify no errors (should see "Success. No rows returned")
+3. Run the following files one at a time, in this order: `supabase/GRAMSEVA_ALL_IN_ONE.sql`, `supabase/03_PRODUCTION_PILOT_FEATURES.sql`, `supabase/02_CREATE_STAFF_LOGINS.sql`, `supabase/04_VERIFIED_DEPARTMENT_WORKFLOW.sql`, then `supabase/06_INTELLIGENCE_PRIVACY_GOVERNANCE.sql`.
+4. Click "Run" after each file and verify it succeeds before continuing.
 
 ---
 
@@ -32,7 +30,7 @@
 2. Click "New bucket"
 3. Create bucket:
    - **Name:** `complaint-photos`
-   - **Public bucket:** Yes (so photos are accessible)
+   - **Public bucket:** No — complaint evidence must remain private
    - Click "Create bucket"
 4. Repeat for:
    - `complaint-audio` (public)
@@ -45,11 +43,11 @@ For each bucket, click ⚙️ → Policies:
 
 **Read Policy:**
 ```sql
--- Name: Public read access
+-- Name: Authorized private read access
 -- Policy: SELECT
-CREATE POLICY "Public read access" ON storage.objects
-FOR SELECT TO public
-USING (bucket_id = 'complaint-photos');
+CREATE POLICY "Authorized private read access" ON storage.objects
+FOR SELECT TO authenticated
+USING (bucket_id = 'complaint-photos' AND public.can_access_complaint_media(((storage.foldername(name))[1])::uuid));
 ```
 
 **Insert Policy:**

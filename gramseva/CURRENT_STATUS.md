@@ -11,6 +11,9 @@ GramSeva’s active production application is `src/App.tsx`.
 - Field Officers can assign approved department workers with an ETA. Matching local department work is grouped into a batch without deleting individual reports.
 - Department Workers can only view their assigned exact locations, declare ETA, start work, and submit geotagged photo proof.
 - Dispatcher and Admin remain protected routes but are hidden from normal role selection.
+- Classification safely handles multilingual/code-mixed text with a deterministic fallback; uncertain reports are marked for human review instead of silently routed.
+- Residents can appeal a decision, request data export/anonymization, use high-contrast mode, and view public aggregate-only service transparency.
+- Provider adapters for Groq, Gemini, Bhashini, SMS, WhatsApp, and audit anchoring are implemented but deliberately remain disabled until server-side secrets are supplied.
 
 ## Required Supabase order
 
@@ -20,5 +23,6 @@ GramSeva’s active production application is `src/App.tsx`.
 4. Run `supabase/02_CREATE_STAFF_LOGINS.sql`.
 5. Run `supabase/04_VERIFIED_DEPARTMENT_WORKFLOW.sql`.
 6. Create `departmentworker@test.com`, then run `supabase/05_PROVISION_DEPARTMENT_WORKER.sql`.
+7. Run `supabase/06_INTELLIGENCE_PRIVACY_GOVERNANCE.sql`.
 
 See `SUPABASE_SETUP.md` for environment variables and Edge Function deployment.

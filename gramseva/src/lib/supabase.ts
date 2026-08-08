@@ -308,6 +308,35 @@ export const getTriageComplaints = async () => {
   return data;
 };
 
+/** Get staff review queue using intelligence governance. */
+export const getStaffComplaintQueue = async (reviewOnly = false) => {
+  const { data, error } = await supabase.rpc('staff_complaint_queue', { p_review_only: reviewOnly });
+  if (error) throw error;
+  return data || [];
+};
+
+/** Override AI decision with an auditable staff override. */
+export const overrideIntelligenceDecision = async (
+  complaintId: string,
+  category: string,
+  priority: string,
+  departmentId: string | null,
+  duplicateOf: string | null,
+  reason: string
+) => {
+  const { data, error } = await supabase.rpc('override_intelligence_decision', {
+    p_complaint_id: complaintId,
+    p_category: category || '',
+    p_priority: priority || '',
+    p_department_id: departmentId,
+    p_duplicate_of: duplicateOf,
+    p_reason: reason || '',
+  });
+
+  if (error) throw error;
+  return data;
+};
+
 /** Get active field officers for dispatcher assignment. */
 export const getFieldOfficers = async () => {
   const { data, error } = await supabase

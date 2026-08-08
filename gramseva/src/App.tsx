@@ -13,6 +13,7 @@ import ConnectionBanner from '@/components/mobile/ConnectionBanner';
 import OfflineSync from '@/pwa/OfflineSync';
 import AccountShortcut from '@/components/AccountShortcut';
 import AppErrorBoundary from '@/components/AppErrorBoundary';
+import AccessibilityControls from '@/components/AccessibilityControls';
 
 // Create React Query client
 const queryClient = new QueryClient({
@@ -49,6 +50,7 @@ const DispatcherTriage = lazy(() => import('./screens/DispatcherTriage'));
 const AdminOperations = lazy(() => import('./screens/AdminOperations'));
 const Account = lazy(() => import('./screens/Account'));
 const ResetPassword = lazy(() => import('./screens/ResetPassword'));
+const PublicTransparency = lazy(() => import('./screens/PublicTransparency'));
 
 // Shared
 const HelpScreen = lazy(() => import('./screens/HelpScreen'));
@@ -94,6 +96,7 @@ function App() {
           <ConnectionBanner />
           <OfflineSync />
           <AccountShortcut />
+          <AccessibilityControls />
           <Routes>
             {/* Public routes */}
             <Route path="/" element={<SplashScreen />} />
@@ -118,6 +121,7 @@ function App() {
               element={<ProtectedRoute allowedRoles={['resident']}><TrackByNumber /></ProtectedRoute>}
             />
             <Route path="/nearby" element={<NearbyIssues />} />
+            <Route path="/transparency" element={<PublicTransparency />} />
             <Route
               path="/complaint/:ticketNo"
               element={<ProtectedRoute allowedRoles={['resident']}><ComplaintStatus /></ProtectedRoute>}
